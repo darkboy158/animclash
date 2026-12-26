@@ -85,9 +85,9 @@ node test/check/exam.mjs --set kept-apart --cases 12
 
 **The eight finished moves** were tested at 7,352 moments, 240 per second, with no clash. Their exports were tested again with the checker, which shares no code with the editor, and it found none either. All of them open in Blender 5.2 with skeleton, camera and animation. They have not been tried in Unreal Engine, Unity or Godot yet.
 
-**The code** has 96 tests: `npm test`, about two minutes.
+**The code** has 96 tests: `npm test`, a few minutes. They pass on Windows, macOS and Linux with Node 20 and 24.
 
-Tested on Windows with Node 24 and Chrome. If something breaks elsewhere, please [open an issue](https://github.com/darkboy158/animclash/issues).
+The two pages were used in Chrome on Windows only. If something breaks elsewhere, please [open an issue](https://github.com/darkboy158/animclash/issues).
 
 ## Make it yours
 
