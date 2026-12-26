@@ -1,0 +1,15 @@
+{
+  "name": "animclash",
+  "version": "1.0.0",
+  "description": "Finds the moments where hands, clothes and props cut through each other in 3D animation. A checker for any GLB file, and an editor for first-person animation.",
+  "keywords": ["animation", "glb", "gltf", "clipping", "intersection", "collision", "first-person", "gamedev", "3d", "webgl"],
+  "license": "MIT",
+  "author": "Haji Gadirov",
+  "type": "module",
+  "bin": { "animclash": "cli.mjs" },
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node cli.mjs",
+    "test": "node test/run.mjs"
+  }
+}

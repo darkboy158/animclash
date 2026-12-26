@@ -1,0 +1,10 @@
+node_modules/
+.cache/
+captures/
+exports/
+reports/
+moves/history/
+poses.json
+*.log
+.DS_Store
+Thumbs.db

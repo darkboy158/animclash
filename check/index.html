@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>animclash: check a clip</title>
+<meta name="description" content="Finds places where an animated 3D character cuts through itself, its clothes or its props. Runs in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 21 21 3l8 8-18 18z' fill='%2342605f'/%3E%3Cpath d='M3 11 11 3l18 18-8 8z' fill='%23b9b1a4'/%3E%3Cpath d='m16 8 8 8-8 8-8-8z' fill='%23c5291a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="page.css">
+<script type="module" src="page.js"></script>
+</head>
+<body data-state="empty">
+<header>
+  <h1>animclash</h1>
+  <p id="file" class="soft"></p>
+  <button id="open" class="plain" type="button" disabled>Open a file</button>
+  <input id="pick" type="file" accept=".glb,.gltf,.bin,model/gltf-binary,model/gltf+json" multiple hidden>
+</header>
+<main>
+  <div class="stage" id="stage">
+    <canvas id="canvas" tabindex="0" aria-label="3D view of the character. Drag or use the arrow keys to turn it, scroll or pinch to zoom."></canvas>
+    <div class="tools" id="tools">
+      <button id="xray" class="plain" type="button" aria-pressed="false">See through</button>
+      <button id="whole" class="plain" type="button">Whole figure</button>
+    </div>
+    <div class="cover" id="empty">
+      <h2>Find where your character cuts through itself</h2>
+      <p>Drop a <b>.glb</b> file here. You get the moments where an arm goes through the chest, a finger through a prop, or skin through a sleeve.</p>
+      <p class="row"><button id="choose" class="solid" type="button" disabled>Choose a file</button><button id="example" class="plain" type="button" disabled>Try the example</button></p>
+      <p class="soft">The file stays on this computer. Nothing is uploaded.</p>
+    </div>
+    <div class="cover" id="error" role="alert">
+      <h2 id="errorTitle">This file could not be checked</h2>
+      <p id="errorText"></p>
+      <p class="row"><button id="again" class="solid" type="button">Choose another file</button><button id="example2" class="plain" type="button">Try the example</button></p>
+    </div>
+    <div class="cover" id="loading" role="status"><p id="loadingText">Reading the file</p><div class="wait"><i id="waitBar"></i></div></div>
+    <p class="drop">Drop the file to check it</p>
+  </div>
+  <section class="time" id="time" aria-label="Clip and timeline">
+    <div class="controls">
+      <button id="play" class="solid" type="button" aria-label="Play"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="go" d="M5 3v14l12-7z"/><path class="hold" d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg></button>
+      <output id="clock">0.000 s</output>
+      <label>Clip <select id="clip"></select></label>
+      <label>Speed <select id="speed"><option value="1">normal</option><option value=".5">half</option><option value=".25">quarter</option><option value=".1">tenth</option></select></label>
+      <label>Tested per second <select id="rate"><option value="60">60, first look</option><option value="120">120</option><option value="240">240, final check</option></select></label>
+    </div>
+    <div class="track" id="track" role="slider" tabindex="0" aria-label="Time in the clip" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
+      <div class="ruler" id="ruler"></div>
+      <svg class="graph" id="graph" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div class="tested" id="tested"></div>
+      <div class="lanes" id="lanes"></div>
+      <div class="head" id="head"></div>
+    </div>
+    <p class="soft legend" id="legend"></p>
+  </section>
+  <aside id="side" aria-label="Result">
+    <div id="intro">
+      <h2>What you will see</h2>
+      <ul class="points">
+        <li><b>A timeline</b> with the clashes in red, and how deep they go.</li>
+        <li><b>A list</b> that names the two parts and the bones next to them. Click one to jump to its worst moment.</li>
+        <li><b>Allowed contacts</b>, because a hand on a grip is meant to touch.</li>
+      </ul>
+      <p class="soft">It reads .glb and .gltf files (glTF 2.0) with bones, shape keys and props. FBX files must be exported as .glb first.</p>
+    </div>
+    <div id="result" hidden>
+      <h2 id="verdict" role="status"></h2>
+      <p id="detail" class="soft"></p>
+      <p id="next"></p>
+      <ol id="list"></ol>
+      <section id="allowedBox" hidden><h3>Allowed contacts</h3><ul id="allowed"></ul></section>
+      <details id="alwaysBox" hidden><summary></summary><p class="soft">These surfaces cross before anything moves. That is part of the model, not a fault of the animation.</p><ul id="always"></ul></details>
+      <details id="noteBox" hidden><summary>Notes about this file</summary><ul id="notes"></ul></details>
+      <p class="row saves"><button id="saveReport" class="plain" type="button">Save report (JSON)</button><button id="saveSettings" class="plain" type="button">Save settings for the command line</button></p>
+      <details><summary>What this test can miss</summary><p class="soft">Only single moments are tested, so something very fast can pass between two of them. Overlaps close to a bending joint are not listed, because they are normal there. Depth is measured from the corners of the mesh, so a coarse mesh gives a rough number.</p></details>
+    </div>
+  </aside>
+</main>
+<p id="nojs">This page needs JavaScript modules, and they do not run from a file on disk. Start a small web server in the project folder, for example <code>npx serve</code> or <code>python -m http.server</code>, and open check/index.html there.</p>
+</body>
+</html>
